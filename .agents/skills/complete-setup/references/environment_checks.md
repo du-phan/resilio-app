@@ -56,29 +56,10 @@ elif command -v python3.11 >/dev/null 2>&1; then
 fi
 ```
 
-### 5) Package runnable check
+### 5–6) Package and config checks
 
-```bash
-if command -v resilio >/dev/null 2>&1; then
-  resilio --help
-elif poetry --version >/dev/null 2>&1; then
-  poetry run resilio --help
-else
-  false
-fi
-```
-
-### 6) Config check (only after package runnable)
-
-```bash
-resilio status
-# or: poetry run resilio status
-```
-
-Interpretation:
-
-- `0` -> config ready
-- `2` -> config missing
+Use the [package runnable check](../SKILL.md#gate-5-package-runnable-check)
+and the [config check](../SKILL.md#gate-6-config-check-only-after-package-runnable).
 
 ## Readiness checklist
 
@@ -89,7 +70,6 @@ Environment is ready when all pass:
 - [ ] `resilio --help` (or `poetry run resilio --help`) succeeds
 - [ ] `config/settings.yaml` exists
 - [ ] `.env.local` exists with file mode `0600`
-- [ ] `resilio status` (or `poetry run resilio status`) succeeds
 
 ## Safety reminders
 

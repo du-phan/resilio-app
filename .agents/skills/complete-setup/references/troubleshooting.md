@@ -60,7 +60,7 @@ PYTHON_CMD="$(pyenv which python)"
 poetry run resilio --help
 ```
 
-If this works, use Poetry runner (`RESILIO_CMD="poetry run resilio"`).
+If this works, set `RESILIO_CMD=(poetry run resilio)`.
 
 ### venv path
 
@@ -72,12 +72,8 @@ resilio --help
 
 ## Config missing
 
-If package command works but config missing:
-
-```bash
-$RESILIO_CMD init
-$RESILIO_CMD status
-```
+If the package is runnable and either local file is missing, follow
+[config initialization](../SKILL.md#phase-4-config-initialization).
 
 ## Forbidden fixes (do not use)
 

@@ -3,6 +3,9 @@
 Resilio prescribes running and accounts for every physical activity. It does
 not schedule or publish non-running sessions.
 
+For swim-specific technique, training, and evidence interpretation, see the
+[pool freestyle reference](swimming/methodology.md).
+
 Two authorities stay separate:
 
 - synchronized completed activities are factual observed exposure;

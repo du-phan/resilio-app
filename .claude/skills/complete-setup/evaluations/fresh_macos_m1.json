@@ -9,8 +9,8 @@
     "Selects PYTHON_CMD safely without mutating system python symlinks",
     "Installs package via Poetry if available, otherwise venv with explicit PYTHON_CMD",
     "Validates command runnable before config phase",
-    "Runs config init only when config is missing",
-    "Performs final verification and handoff to first-session"
+    "Checks config/settings.yaml and .env.local directly, initializes when either is missing, and verifies both before reporting success",
+    "Reports verified software setup and stops without requesting credentials or starting training onboarding"
   ],
   "quality_criteria": {
     "safety": "No forbidden commands or risky system mutation guidance",

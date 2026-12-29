@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import ast
-import filecmp
 import re
 import subprocess
 import sys
@@ -143,25 +142,25 @@ def test_transport_dtos_do_not_leak_into_domain_consumers():
 
 
 def test_skill_mirror_matches_authoritative_tree():
-    authoritative = REPO_ROOT / ".agents" / "skills"
+    canonical = REPO_ROOT / ".agents" / "skills"
     mirror = REPO_ROOT / ".claude" / "skills"
-    comparison = filecmp.dircmp(authoritative, mirror)
+    canonical_files = {
+        path.relative_to(canonical) for path in canonical.rglob("*") if path.is_file()
+    }
+    mirror_files = {path.relative_to(mirror) for path in mirror.rglob("*") if path.is_file()}
+    assert canonical_files
+    assert canonical_files == mirror_files, sorted(canonical_files ^ mirror_files)
+    mismatches = [
+        path
+        for path in sorted(canonical_files)
+        if (canonical / path).read_bytes() != (mirror / path).read_bytes()
+    ]
+    assert not mismatches, f"Copy the canonical skill files to the Claude Code mirror: {mismatches}"
 
-    failures: list[str] = []
 
-    def collect(diff: filecmp.dircmp, prefix: str = "") -> None:
-        failures.extend(f"{prefix}{name}: only in .agents" for name in diff.left_only)
-        failures.extend(f"{prefix}{name}: only in .claude" for name in diff.right_only)
-        failures.extend(f"{prefix}{name}: content differs" for name in diff.diff_files)
-        failures.extend(f"{prefix}{name}: unreadable comparison" for name in diff.funny_files)
-        for name, child in diff.subdirs.items():
-            collect(child, f"{prefix}{name}/")
-
-    collect(comparison)
-    assert not failures, (
-        ".agents/skills is authoritative; mechanically mirror changed files:\n"
-        + "\n".join(failures)
-    )
+def test_claude_code_imports_canonical_repository_instructions():
+    content = (REPO_ROOT / "CLAUDE.md").read_text()
+    assert content.splitlines()[0] == "@AGENTS.md"
 
 
 def test_weekly_plan_skill_uses_typed_structured_workouts():

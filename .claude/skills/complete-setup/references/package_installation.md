@@ -21,7 +21,7 @@ poetry --version >/dev/null 2>&1
 ```bash
 poetry install
 poetry run resilio --help
-RESILIO_CMD="poetry run resilio"
+RESILIO_CMD=(poetry run resilio)
 ```
 
 If `poetry run resilio --help` fails, do not continue. Fix and retry.
@@ -36,7 +36,7 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -e .
 resilio --help
-RESILIO_CMD="resilio"
+RESILIO_CMD=(resilio)
 ```
 
 ## Validation loop
@@ -44,7 +44,7 @@ RESILIO_CMD="resilio"
 After installation:
 
 ```bash
-$RESILIO_CMD --help
+"${RESILIO_CMD[@]}" --help
 ```
 
 If validation fails:

@@ -5,6 +5,10 @@ simulation. Intervals.icu supplies analyzed observations; Resilio preserves
 their provenance, combines them with athlete-confirmed facts and a traceable
 training methodology, and leaves the final coaching judgment to the coach.
 
+For swimming education and interpretation of completed pool work, use the
+[pool freestyle reference](swimming/methodology.md) and
+[beginner freestyle progression](swimming/beginners.md).
+
 ## Authority by domain
 
 | Domain | Authority | Rule |

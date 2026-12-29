@@ -1,6 +1,6 @@
 ---
 name: first-session
-description: Onboard a new athlete through authentication, coordinated sync, athlete-confirmed profile and goal capture, then route to either qualifying VDOT evidence and race planning or a non-injury baseline-assessment plan. Use for first-time setup or a new athlete profile.
+description: Help a new athlete get started and route first-session requests by sport. Use pool freestyle references for swim-only onboarding. Establish the running profile and evidence for race planning or baseline assessment.
 ---
 
 # First session
@@ -22,7 +22,38 @@ names, or local paths. Use one Poetry environment throughout.
   relevant. Do not diagnose; recommend appropriate professional care for
   medical red flags.
 
-## Workflow
+## Identify the sport first
+
+Use the athlete's stated goal and available evidence. If the desired sport
+or goal is still unclear, ask one focused question and wait before account
+setup, sync, profile changes, or a proposed workout.
+
+For pool freestyle, use the [pool freestyle reference](../../../docs/coaching/swimming/methodology.md)
+and [starting points by current ability](../../../docs/coaching/swimming/beginners.md#choose-the-starting-point).
+Use a declared level as context and confirm only abilities or constraints
+that would change the advice. Route float-only or uncertain lane competency
+to instructor-led assessment. For a swimmer who loses breathing control
+before the wall, explain a technique cue and suggest shorter practice only
+with an instructor who can choose a safe stopping point. Before suggesting
+independent lane repeats, confirm comfortable completion and recovery at
+that distance in the intended stroke and setting. Established swimmers can
+start with comparable endurance efforts and track how evenly they repeat them.
+
+For a swim goal outside pool freestyle, use the appropriate reference, such
+as [open-water safety resources](../../../docs/coaching/swimming/sources.md#open-water-and-triathlon).
+Establish setting and experience before tailoring guidance. Leave decisions
+on the safety of a specific swim to local conditions and qualified supervision.
+
+Give the athlete a practical starting point and tell them directly who
+manages their swimming. For example, “You choose when you swim, and I can
+help you interpret what you recorded.” Finish swim-only onboarding before
+account setup or running planning. Leave athlete state, VDOT and the
+calendar untouched.
+
+For a running goal, continue below and handle any swimming alongside it as
+an athlete-managed sport.
+
+## Running onboarding
 
 1. Verify the CLI and account with:
 
@@ -133,10 +164,11 @@ names, or local paths. Use one Poetry environment throughout.
    are one coordinated planning aggregate. Never repair or replace an approved
    file or content-addressed evidence artifact in place.
 
-## Completion
+## Running onboarding completion
 
-Finish only when authentication works, coordinated sync state is accurately
-reported, the profile contains only confirmed durable facts, running constraints
-and athlete-managed sport expectations are complete, the goal is recorded, and either (a) VDOT, race
-macro plan, and first week or (b) baseline-assessment plan and its first week
-have each passed their separate approval boundary.
+Finish running onboarding when authentication works, coordinated sync state
+is accurately reported, and the confirmed profile, constraints, sport
+expectations and goal are complete. Each step on the chosen route requires
+its own approval. For a race plan, verify VDOT, the macro plan and the
+first week. For a baseline assessment, verify the assessment plan and its
+first week.
