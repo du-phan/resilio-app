@@ -5,16 +5,20 @@ imports completed activities through Intervals.icu, preserves
 provider-computed training state locally, builds signal-first coaching
 context, and can publish owned running workouts back to the external calendar.
 
-Open this repository in Claude Code or Codex and ask to get started. The
-assistant guides environment setup, account validation, sync, profile
-onboarding, goals, and training plans.
+Open this repository in Claude Code or Codex and tell the assistant what sport
+you want to train for. Running onboarding can guide account setup, activity
+sync, profile setup, and planning. For adult pool freestyle the assistant
+helps you choose a starting point and interpret swims, and you manage your
+swimming schedule. [Pool freestyle guide](docs/coaching/swimming/methodology.md)
 
-## Setup
+## Local software setup
 
 ```bash
 poetry install
 poetry run resilio init
 ```
+
+## Connect Intervals.icu to import activities
 
 Add the personal Intervals.icu API key to the permission-restricted
 `.env.local` created by `resilio init`:

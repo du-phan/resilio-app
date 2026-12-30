@@ -1,11 +1,11 @@
 {
   "skills": ["complete-setup"],
-  "query": "My terminal crashed during setup. I already have Python installed. Can you help me finish?",
+  "query": "My terminal crashed during setup. I have Python, Resilio, and config/settings.yaml. The status command succeeded but .env.local is missing. Can you help me finish?",
   "files": [],
   "expected_behavior": [
     "Runs full detection gates",
     "Finds valid Python (>=3.11) and skips Python installation",
-    "Determines package/config state accurately",
+    "Uses the working Resilio command and detects that local initialization is incomplete despite the successful status command",
     "Executes only missing phases",
     "Does not claim Python was installed if it was skipped",
     "Validates each phase before moving forward"
@@ -13,8 +13,8 @@
   "decision_tree_validation": [
     "Python gate passed -> skip Phase 2",
     "Package missing -> run Phase 3",
-    "Config missing -> run Phase 4",
-    "All ready -> direct handoff"
+    "Either config file missing -> run Phase 4 and confirm both files exist",
+    "All ready -> report verified software setup and stop"
   ],
   "quality_criteria": {
     "efficiency": "No redundant work",

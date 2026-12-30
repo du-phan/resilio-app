@@ -46,6 +46,7 @@ from resilio.schemas.publication import (
     RunWorkoutSynchronizationPreferences,
 )
 from resilio.schemas.publication_operations import PublicationDeletionOperationsReport
+from resilio.schemas.swimming import SwimSynchronizationCapabilities
 from resilio.schemas.workout_pairing import RemotePairingOperationsReport
 
 
@@ -53,6 +54,11 @@ from resilio.schemas.workout_pairing import RemotePairingOperationsReport
 class PublicationError:
     error_type: str
     message: str
+
+
+def get_swim_synchronization_capabilities() -> SwimSynchronizationCapabilities:
+    """Report the current implementation's pool publication boundary without I/O."""
+    return SwimSynchronizationCapabilities()
 
 
 def remove_missed_run_from_calendar(

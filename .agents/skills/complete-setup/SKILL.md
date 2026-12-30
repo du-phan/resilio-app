@@ -1,6 +1,6 @@
 ---
 name: complete-setup
-description: Sets up the Resilio environment for non-technical users on macOS with safe, gated validation. Use when users ask to get started, install dependencies, or recover an interrupted setup session.
+description: Install or verify the local Resilio environment on macOS with safe, gated validation. Use for explicit software setup, dependency installation, or recovery. Use first-session for an athlete asking how to get started with training.
 ---
 
 # Complete Setup (macOS only)
@@ -35,7 +35,7 @@ Setup Progress:
 - [ ] Phase 2: Python available (>=3.11)
 - [ ] Phase 3: Package installed and `resilio` runnable
 - [ ] Phase 4: Config initialized
-- [ ] Phase 5: Final verification + handoff
+- [ ] Phase 5: Final verification
 ```
 
 ## Phase 1: Detection Gates (must run in order)
@@ -86,28 +86,27 @@ poetry --version >/dev/null 2>&1
 ### Gate 5: Package runnable check
 
 ```bash
-PACKAGE_READY=false
-if command -v resilio >/dev/null 2>&1; then
-  resilio --help >/dev/null 2>&1 && PACKAGE_READY=true
-elif poetry --version >/dev/null 2>&1; then
-  poetry run resilio --help >/dev/null 2>&1 && PACKAGE_READY=true
+RESILIO_CMD=()
+if resilio --help >/dev/null 2>&1; then
+  RESILIO_CMD=(resilio)
+elif poetry run resilio --help >/dev/null 2>&1; then
+  RESILIO_CMD=(poetry run resilio)
 fi
 ```
+
+- nonempty command -> package runnable
+- empty command -> run Phase 3
 
 ### Gate 6: Config check (only after package runnable)
 
-If package is runnable:
+Check for both local files created by `resilio init` from the repository root.
 
 ```bash
-if command -v resilio >/dev/null 2>&1; then
-  resilio status
-else
-  poetry run resilio status
-fi
+test -f config/settings.yaml && test -f .env.local
 ```
 
-- exit `0` -> config ready
-- exit `2` -> config missing (run Phase 4)
+- success -> local config initialized
+- either file missing -> run Phase 4
 
 ## Phase 2: Python setup (macOS)
 
@@ -153,7 +152,7 @@ Run only when package is not runnable.
 ```bash
 poetry install
 poetry run resilio --help
-RESILIO_CMD="poetry run resilio"
+RESILIO_CMD=(poetry run resilio)
 ```
 
 ### Path B: venv (explicit interpreter)
@@ -164,34 +163,29 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -e .
 resilio --help
-RESILIO_CMD="resilio"
+RESILIO_CMD=(resilio)
 ```
 
-Validation gate: `RESILIO_CMD --help` must pass before Phase 4.
+Validation gate: `"${RESILIO_CMD[@]}" --help` must pass before Phase 4.
 
 ## Phase 4: Config initialization
 
 Run only when config is missing.
 
 ```bash
-$RESILIO_CMD init
-$RESILIO_CMD status
-ls -la config/
+"${RESILIO_CMD[@]}" init
 ```
 
-Config is ready only when both files exist:
+Repeat Gate 6 after initialization.
 
-- `config/settings.yaml`
-- `.env.local`
-
-## Phase 5: Final verification + handoff
+## Phase 5: Final verification
 
 ```bash
 "$PYTHON_CMD" --version
-$RESILIO_CMD --help
-$RESILIO_CMD status
-ls -la config/
+"${RESILIO_CMD[@]}" --help
 ```
+
+Repeat Gate 6 before reporting that local config is initialized.
 
 Successful completion message should include:
 
@@ -199,8 +193,10 @@ Successful completion message should include:
 - `resilio` runnable
 - config initialized
 
-Then hand off to `first-session` for API-key validation, activity import, and
-profile setup.
+Stop here when the user requested software setup only. If they also asked
+to start training, continue with the
+[first-session sport check](../first-session/SKILL.md#identify-the-sport-first).
+That workflow determines whether account and profile setup are needed.
 
 ## References
 

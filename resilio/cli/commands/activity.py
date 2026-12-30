@@ -18,6 +18,7 @@ from resilio.cli.output import (
     create_success_envelope,
     output_json,
 )
+from resilio.core.paths import get_activities_dir
 from resilio.core.repository import RepositoryIO
 from resilio.schemas.activity import CanonicalActivity
 
@@ -84,7 +85,8 @@ def _load_activities_in_range(
     activities: list[dict[str, Any]] = []
 
     # Find all activity YAML files
-    activity_files = repo.list_files("data/activities/**/*.yaml")
+    activity_root = repo.resolve_path(get_activities_dir(repo.repo_root))
+    activity_files = sorted(activity_root.rglob("*.yaml"))
 
     for file_path in activity_files:
         # Read activity file

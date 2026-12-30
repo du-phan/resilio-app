@@ -199,6 +199,16 @@ def test_run_capability_command_rejects_non_running_sports_before_network_access
     assert "Only running-workout synchronization is supported" in result.output
 
 
+def test_swim_capabilities_explain_local_only_support_without_provider_access() -> None:
+    result = CliRunner().invoke(app, ["workout", "capabilities", "--sport", "swim"])
+    assert result.exit_code == 0, result.output
+    data = json.loads(result.stdout)["data"]
+    assert data["local_application"] == "supported"
+    assert data["provider_acceptance"] == "unavailable"
+    assert data["device_receipt"] == "unverified"
+    assert "swim_semantic_readback_unverified" in data["limitations"]
+
+
 def test_resolve_drift_passes_every_exact_confirmation_token(monkeypatch) -> None:
     captured: dict[str, object] = {}
 

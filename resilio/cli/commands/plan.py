@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from datetime import date
 from pathlib import Path
+from typing import Literal
 
 import typer
 from pydantic import TypeAdapter, ValidationError
@@ -28,6 +29,7 @@ from resilio.api.plan import (
     get_plan_status,
     get_plan_week,
 )
+from resilio.api.swim_planning import apply_pool_week, get_pool_week, validate_pool_week
 from resilio.api.week_application import apply_week_file, validate_week_file
 from resilio.cli.commands.plan_progression import register_progression_commands
 from resilio.cli.errors import api_result_to_envelope, get_exit_code_from_envelope
@@ -362,9 +364,10 @@ def create_macro_context_command(
 @app.command("validate-week")
 def validate_week_command(
     approved_file: Path = typer.Option(..., "--file"),
+    sport: Literal["run", "swim"] = typer.Option("run", "--sport"),
 ) -> None:
     _emit_result(
-        validate_week_file(approved_file),
+        validate_pool_week(approved_file) if sport == "swim" else validate_week_file(approved_file),
         "Weekly plan payload is valid",
     )
 
@@ -372,11 +375,21 @@ def validate_week_command(
 @app.command("apply-week")
 def apply_week_command(
     approved_file: Path = typer.Option(..., "--file"),
+    sport: Literal["run", "swim"] = typer.Option("run", "--sport"),
 ) -> None:
     _emit_result(
-        apply_week_file(approved_file),
+        apply_pool_week(approved_file) if sport == "swim" else apply_week_file(approved_file),
         "Approved weekly plan applied",
     )
+
+
+@app.command("swim-week")
+def swim_week_command(week_start: str = typer.Option(..., "--week-start")) -> None:
+    try:
+        monday = date.fromisoformat(week_start)
+    except ValueError as exc:
+        raise typer.BadParameter("Use YYYY-MM-DD") from exc
+    _emit_result(get_pool_week(monday), "Applied pool week")
     (create_assessment_context_evidence,)
     (create_assessment_plan_from_file,)
     (create_assessment_review_evidence,)

@@ -11,6 +11,7 @@ from resilio.core.coaching_context.recovery import (
     latest_wellness,
     training_state,
 )
+from resilio.core.paths import get_activities_dir
 from resilio.core.repository import RepositoryIO
 from resilio.core.training_state_repository import load_wellness
 from resilio.core.workout_fulfillment.evidence import (
@@ -33,7 +34,9 @@ def build_exact_activity_coaching_evidence(
     provider_heart_rate_curve_requested: bool = False,
 ) -> ExactActivityCoachingEvidence:
     """Build one exact, read-only activity context from canonical state."""
-    activity = ActivityArchive(repo.resolve_path("data/activities")).load(local_activity_id)
+    activity = ActivityArchive(repo.resolve_path(get_activities_dir(repo.repo_root))).load(
+        local_activity_id
+    )
     if activity is None or activity.status != ActivityStatus.ACTIVE:
         raise ValueError(f"Active activity {local_activity_id!r} was not found")
     external_activity_id = activity.origin.intervals_icu_activity_id

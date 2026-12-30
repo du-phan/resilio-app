@@ -11,10 +11,30 @@ from resilio.schemas.activity import (
     CanonicalActivity,
     DataCompleteness,
     RecordingProvider,
+    SegmentOriginKind,
+    SportType,
     SubjectiveSessionEffort,
 )
 
 HISTORICAL_BACKFILL_PREFIX = "resilio:v1:historical-activity:"
+
+
+def matches_provider_swim_projection(
+    existing: CanonicalActivity, external: CanonicalActivity
+) -> bool:
+    """Prove that a linked swim's cached provider measurements are current."""
+    if existing.sport != SportType.SWIM or external.sport != SportType.SWIM:
+        return True
+    retained = [
+        segment.model_dump(exclude={"index"})
+        for segment in existing.segments
+        if segment.origin_kind == SegmentOriginKind.INTERVALS_ICU_INTERVAL
+    ]
+    return (
+        existing.source_sport_type == external.source_sport_type
+        and existing.pool_observation == external.pool_observation
+        and retained == [segment.model_dump(exclude={"index"}) for segment in external.segments]
+    )
 
 
 def merge_external_activity(
@@ -111,6 +131,9 @@ def _merged_historical(
         update={
             "status": external.status,
             "source_sport_type": external.source_sport_type,
+            "pool_observation": external.pool_observation
+            if existing.sport == SportType.SWIM
+            else None,
             "source_sport_subtype": (
                 existing.source_sport_subtype or external.source_sport_subtype
             ),
@@ -179,6 +202,19 @@ def _merged_historical_backfill(
             ),
             "audit": audit,
             "aerobic_load": external.aerobic_load,
+            "source_sport_type": (
+                external.source_sport_type
+                if existing.sport == SportType.SWIM
+                else existing.source_sport_type
+            ),
+            "source_sport_subtype": (
+                external.source_sport_subtype
+                if existing.sport == SportType.SWIM
+                else existing.source_sport_subtype
+            ),
+            "pool_observation": external.pool_observation
+            if existing.sport == SportType.SWIM
+            else None,
             "native_analysis": external.native_analysis,
             "native_analysis_applicability": (external.native_analysis_applicability),
             "analysis_thresholds": external.analysis_thresholds,
@@ -202,7 +238,7 @@ def _merged_historical_segments(
     external: CanonicalActivity,
 ) -> list[ActivitySegment]:
     """Retain authored laps and refresh the provider-owned interval partition."""
-    if not external.segments:
+    if not external.segments and external.sport != SportType.SWIM:
         return existing.segments
     historical_segments = [
         segment for segment in existing.segments if segment.origin_kind == "historical_segment"
@@ -229,6 +265,9 @@ def _merged_provider_activity(
             "name": external.name,
             "occurrence": external.occurrence,
             "duration": external.duration,
+            "pool_observation": external.pool_observation
+            if existing.sport == SportType.SWIM
+            else None,
             "distance_meters": external.distance_meters,
             "elevation_gain_meters": external.elevation_gain_meters,
             "heart_rate": external.heart_rate or existing.heart_rate,
@@ -248,7 +287,11 @@ def _merged_provider_activity(
             "data_completeness": external.data_completeness,
             "device": external.device,
             "classification": external.classification,
-            "segments": external.segments or existing.segments,
+            "segments": (
+                external.segments
+                if external.sport == SportType.SWIM
+                else external.segments or existing.segments
+            ),
             "origin": origin,
             "audit": audit,
         }

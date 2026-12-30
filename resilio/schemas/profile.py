@@ -8,12 +8,21 @@ from __future__ import annotations
 
 from datetime import date
 from enum import Enum
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from resilio.schemas.activity import SportType, is_running_sport
+from resilio.schemas.swimming import PoolCourse
 from resilio.schemas.weather import WeatherLocation
 
 
@@ -228,6 +237,58 @@ class PBEntry(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class PoolSwimGoal(BaseModel):
+    kind: Literal["freestyle_endurance", "needs_clarification"]
+    description: str = Field(min_length=1, max_length=500)
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class PoolSwimProfile(BaseModel):
+    adult_confirmed: bool
+    declared_level: Literal["beginner", "improver", "established", "unsure"]
+    lane_competency: Literal[
+        "float_only", "uncertain", "one_freestyle_length", "repeatable_freestyle"
+    ]
+    goal: PoolSwimGoal
+    course: PoolCourse | None = None
+    supervised_pool_access: bool | None = None
+    available_weekdays: list[Weekday] = Field(default_factory=list)
+    maximum_sessions_per_week: int | None = Field(default=None, ge=1, le=7, strict=True)
+    session_limit_minutes: int | None = Field(default=None, gt=0, le=480, strict=True)
+    comfortable_repeat_lengths: int | None = Field(default=None, gt=0, strict=True)
+    comfortable_session_lengths: int | None = Field(default=None, gt=0, strict=True)
+    comfortable_sessions_per_week: int | None = Field(default=None, ge=1, le=7, strict=True)
+    allow_same_day_as_running: bool = False
+    confirmed_swim_expectation_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    confirmation_reference: str = Field(min_length=1, max_length=500)
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    @model_validator(mode="after")
+    def validate_swim_availability(self) -> "PoolSwimProfile":
+        if len(set(self.available_weekdays)) != len(self.available_weekdays):
+            raise ValueError("Swim availability weekdays must be unique")
+        if self.comfortable_repeat_lengths and self.comfortable_session_lengths:
+            if self.comfortable_repeat_lengths > self.comfortable_session_lengths:
+                raise ValueError("Comfortable repeat cannot exceed comfortable session distance")
+        if self.lane_competency == "one_freestyle_length" and (
+            (self.comfortable_repeat_lengths or 1) != 1
+            or (self.comfortable_session_lengths or 1) != 1
+        ):
+            raise ValueError("A single comfortable length does not establish repeatability")
+        return self
+
+
+class PoolSwimConfirmation(BaseModel):
+    swim: PoolSwimProfile
+    athlete_name: str | None = None
+    training_timezone: str | None = None
+    existing_swim_expectation_covers_pool: bool = False
+
+    model_config = ConfigDict(extra="forbid")
+
+
 class AthleteProfile(BaseModel):
     schema_version: Literal[3] = 3
     athlete_name: str = Field(min_length=1)
@@ -242,8 +303,16 @@ class AthleteProfile(BaseModel):
     goal: Goal = Field(default_factory=lambda: Goal(type=GoalType.GENERAL_FITNESS))
     preferences: CommunicationPreferences = Field(default_factory=CommunicationPreferences)
     weather_preferences: WeatherPreferences | None = None
+    swim: PoolSwimProfile | None = None
 
     model_config = ConfigDict(extra="forbid")
+
+    @model_serializer(mode="wrap")
+    def serialize_confirmed_fields(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        payload: dict[str, Any] = handler(self)
+        if self.swim is None:
+            payload.pop("swim", None)
+        return payload
 
     @field_validator("training_timezone")
     @classmethod
@@ -260,6 +329,9 @@ class AthleteProfile(BaseModel):
         if not cleaned_name:
             raise ValueError("athlete_name cannot be blank")
         self.athlete_name = cleaned_name
+        if self.swim and self.swim.adult_confirmed and self.age_years is not None:
+            if self.age_years < 18:
+                raise ValueError("Adult swim confirmation conflicts with the athlete's age")
         normalized_sports = [sport.sport_name.casefold() for sport in self.athlete_managed_sports]
         if len(set(normalized_sports)) != len(normalized_sports):
             raise ValueError("athlete-managed sports must have unique sport names")
@@ -278,3 +350,14 @@ class AthleteProfile(BaseModel):
     def peak_vdot(self) -> float | None:
         values = [entry.vdot for entry in self.personal_bests_by_distance.values()]
         return max(values, default=None)
+
+    @property
+    def active_swim_expectation(self) -> AthleteManagedSport | None:
+        return next(
+            (
+                sport
+                for sport in self.athlete_managed_sports
+                if sport.active and sport.sport_name == "swim"
+            ),
+            None,
+        )

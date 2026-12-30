@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 
 from pydantic import ValidationError
 
+from resilio.canonical import canonical_data_sha256
 from resilio.core.locking import OperationLockError
 from resilio.core.paths import athlete_profile_path
 from resilio.core.planning.errors import PlanOperationError
@@ -90,6 +91,13 @@ class ProfileRepository:
                     updated = AthleteProfile.model_validate(payload)
                 except ValidationError as exc:
                     raise ValueError(f"Invalid athlete profile update: {exc}") from exc
+                if "swim" in fields and updated.swim is not None:
+                    confirmed = updated.swim.confirmed_swim_expectation_sha256
+                    expectation = updated.active_swim_expectation
+                    if confirmed is not None and (
+                        expectation is None or canonical_data_sha256(expectation) != confirmed
+                    ):
+                        raise ValueError("The swim expectation changed before confirmation")
                 try:
                     state = load_planning_aggregate_unlocked(
                         self._repo,

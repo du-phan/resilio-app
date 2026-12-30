@@ -1,7 +1,13 @@
 # Athlete-managed sports
 
-Resilio prescribes running and accounts for every physical activity. It does
-not schedule or publish non-running sessions.
+Resilio prescribes running and can propose a local pool freestyle week. It
+accounts for completed activities across sports.
+
+For swim-specific technique, training, and evidence interpretation, see the
+[pool freestyle reference](swimming/methodology.md). A coached pool week uses
+the existing swim expectation as its planning budget when the athlete confirms
+the two cover the same participation. The athlete chooses compatible pool days.
+See the [pool planning procedure](swimming/planning.md).
 
 Two authorities stay separate:
 
@@ -23,8 +29,8 @@ priority says whether running, balanced training, or one active
 athlete-managed sport wins when recovery evidence requires a tradeoff.
 
 Macro and assessment plans contain run targets and empty
-`running_workouts` skeletons. Exact weekly proposals contain only running
-workouts. Each proposal references an immutable planning context and includes
+`running_workouts` skeletons. Each exact running-week proposal references an
+immutable planning context and includes
 one auditable consideration for every configured athlete-managed sport and
 every non-running sport observed in that context. The consideration binds exact
 recent activity IDs and records its effect on run volume, frequency, intensity,

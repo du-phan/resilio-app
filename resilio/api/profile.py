@@ -9,6 +9,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from resilio.api.vdot import VDOTError, calculate_vdot_from_race
+from resilio.canonical import canonical_data_sha256
 from resilio.core.local_dates import athlete_local_date
 from resilio.core.profile.candidates import build_provider_profile_candidates
 from resilio.core.profile.repository import ProfileRepository
@@ -25,6 +26,7 @@ from resilio.schemas.profile import (
     GoalType,
     PauseReason,
     PBEntry,
+    PoolSwimConfirmation,
     RecurringWeeklyParticipation,
     RunningFirstTrainingPriority,
     RunSameDayPermission,
@@ -105,6 +107,49 @@ def get_profile() -> AthleteProfile | ProfileError:
     if profile is None:
         return ProfileError("not_found", "Athlete profile does not exist")
     return profile
+
+
+def confirm_pool_swim(confirmation: PoolSwimConfirmation) -> AthleteProfile | ProfileError:
+    """Persist athlete-confirmed pool facts in the existing profile."""
+    repository = _repository()
+    try:
+        profile = repository.load(allow_missing=True)
+        swim = confirmation.swim
+        if swim.confirmed_swim_expectation_sha256 is not None:
+            return ProfileError(
+                "validation", "Use the confirmation field to bind an existing swim budget"
+            )
+        if confirmation.existing_swim_expectation_covers_pool:
+            expectation = profile.active_swim_expectation if profile else None
+            if expectation is None:
+                return ProfileError("validation", "There is no active swim expectation to confirm")
+            swim = swim.model_copy(
+                update={"confirmed_swim_expectation_sha256": canonical_data_sha256(expectation)}
+            )
+        if profile is not None:
+            if confirmation.athlete_name not in (
+                None,
+                profile.athlete_name,
+            ) or confirmation.training_timezone not in (None, profile.training_timezone):
+                return ProfileError("validation", "Swim confirmation names a different profile")
+            return repository.update({"swim": swim.model_dump(mode="json")})
+        if not confirmation.athlete_name or not confirmation.training_timezone:
+            return ProfileError("validation", "A new profile requires name and training timezone")
+        return repository.create(
+            AthleteProfile(
+                athlete_name=confirmation.athlete_name,
+                training_timezone=confirmation.training_timezone,
+                created_on=athlete_local_date(confirmation.training_timezone),
+                constraints=TrainingConstraints(
+                    minimum_run_days_per_week=0,
+                    maximum_run_days_per_week=0,
+                    maximum_session_duration_minutes=None,
+                ),
+                swim=swim,
+            )
+        )
+    except (OSError, ValueError) as exc:
+        return _profile_failure(exc)
 
 
 def update_profile(**fields: Any) -> AthleteProfile | ProfileError:

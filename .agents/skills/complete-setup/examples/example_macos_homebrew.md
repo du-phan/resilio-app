@@ -48,7 +48,7 @@ Poetry path:
 ```bash
 poetry install
 poetry run resilio --help
-RESILIO_CMD="poetry run resilio"
+RESILIO_CMD=(poetry run resilio)
 ```
 
 venv path:
@@ -59,23 +59,21 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -e .
 resilio --help
-RESILIO_CMD="resilio"
+RESILIO_CMD=(resilio)
 ```
 
 ### 4) Config init
 
 ```bash
-$RESILIO_CMD init
-$RESILIO_CMD status
+"${RESILIO_CMD[@]}" init
 ```
 
 ### 5) Final verification
 
 ```bash
 "$PYTHON_CMD" --version
-$RESILIO_CMD --help
-$RESILIO_CMD status
-ls -la config/
+"${RESILIO_CMD[@]}" --help
+test -f config/settings.yaml && test -f .env.local
 ```
 
 ## Safety notes demonstrated

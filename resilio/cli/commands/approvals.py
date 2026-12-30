@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Callable, NoReturn
+from typing import Callable, Literal, NoReturn
 
 import typer
 
-from resilio.cli.errors import get_exit_code_from_envelope
+from resilio.api.swim_planning import approve_pool_week
+from resilio.cli.errors import api_result_to_envelope, get_exit_code_from_envelope
 from resilio.cli.output import (
     create_error_envelope,
     create_success_envelope,
@@ -80,7 +81,14 @@ def approve_plan_command() -> None:
 @app.command("approve-week")
 def approve_week_command(
     approved_file: Path = typer.Option(..., "--file"),
+    sport: Literal["run", "swim"] = typer.Option("run", "--sport"),
 ) -> None:
+    if sport == "swim":
+        envelope = api_result_to_envelope(
+            approve_pool_week(approved_file), success_message="Pool week proposal approved"
+        )
+        output_json(envelope)
+        raise typer.Exit(code=get_exit_code_from_envelope(envelope))
     repo = RepositoryIO()
     _run_transition(
         lambda: approve_week_application(repo, approved_file),

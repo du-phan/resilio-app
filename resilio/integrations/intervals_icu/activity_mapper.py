@@ -11,6 +11,7 @@ from resilio.integrations.intervals_icu.activity_fingerprint import (
     CANONICAL_MAPPING_VERSION,
     ordered_intervals,
     performance_evidence_fingerprint,
+    pool_observation,
     provider_snapshot_fingerprint,
 )
 from resilio.integrations.intervals_icu.dto import (
@@ -476,6 +477,7 @@ def map_activity(
             elapsed_seconds=activity.elapsed_time,
             moving_seconds=activity.moving_time,
         ),
+        pool_observation=pool_observation(activity),
         distance_meters=activity.distance,
         elevation_gain_meters=activity.total_elevation_gain,
         heart_rate=_heart_rate(activity.average_heartrate, activity.max_heartrate),

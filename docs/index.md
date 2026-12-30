@@ -20,6 +20,7 @@ Git history is the archive.
 - [Architecture map](reference/architecture-map.md)
 - [Intervals.icu integration](reference/intervals-icu-integration.md)
 - [Agent workflow](guides/development/agent-workflow.md)
+- [Agent workflow review](guides/development/agent-workflow-review.md)
 - [Coaching CLI index](coaching/cli/index.md)
 - [Athlete-managed sports](coaching/athlete-managed-sports.md)
 
@@ -30,6 +31,9 @@ Git history is the archive.
 - [Methodology](coaching/methodology.md)
 - [Macro amendments](coaching/macro-amendments.md)
 - [Running progression review](coaching/running-progression.md)
+- [Pool freestyle endurance](coaching/swimming/methodology.md)
+- [Pool freestyle onboarding and weekly planning](coaching/swimming/planning.md)
+- [Beginner freestyle progression](coaching/swimming/beginners.md)
 - [Training-book summaries](training_books/)
 
 ## Product

@@ -23,7 +23,7 @@ projections and typed coaching context locally.
 - `resilio/cli/`: Typer commands and JSON envelopes
 - `data/`: ignored athlete state; never mutate without validation and backup
 - `.agents/skills/`: authoritative repeatable coaching procedures
-- `.claude/skills/`: mechanically validated mirror during the current migration
+- `.claude/skills/`: byte-checked discovery mirror for Claude Code
 - `docs/reference/architecture-map.md`: dependency and ownership map
 - `docs/guides/development/agent-workflow.md`: shared engineering/coaching rules
 
@@ -47,12 +47,18 @@ projections and typed coaching context locally.
 Use the matching skill for onboarding, baseline-assessment planning and review,
 weekly analysis, multi-week progress, plan renewal, VDOT proposal, race-macro
 planning, weekly generation, or weekly application.
+For swim-only onboarding, use the swim route in first-session. For pool
+freestyle education, start with the
+[swimming reference](docs/coaching/swimming/methodology.md).
+For a coached pool week, use the
+[pool planning procedure](docs/coaching/swimming/planning.md).
 Before exact weekly generation, review completed execution against prescription
 and the remaining macro trajectory through the shared
 [running progression procedure](docs/coaching/running-progression.md).
-The coach owns all athlete questions and approvals; executor skills do not ask
-questions. Explain coaching outcomes and measurements in athlete language without
-exposing commands, tools, skills, or file paths.
+The main coach owns athlete questions and approvals. Executor skills return
+their results to the coach. Present recommendations and proposal reviews inline
+in athlete language. Keep commands, tools, skills and local paths out of the
+athlete response.
 
 Full policy and command references:
 [agent workflow](docs/guides/development/agent-workflow.md) and

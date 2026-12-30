@@ -25,13 +25,17 @@ session-RPE arbitrary units, run exposure, other-sport exposure, and wellness
 separate. Interpret recovery signal by signal; do not compute a composite
 readiness score or injury probability.
 
-Running is the only prescribed weekly-plan content. Other physical activities
-remain athlete-managed: synchronized activities are factual observed
-exposure, while profile entries are athlete-confirmed future expectations.
+Running and adult pool freestyle have distinct weekly prescription contracts.
+Synchronized activities are factual observed exposure. Profile expectations
+describe participation the athlete manages or budgets for a coached pool week.
 Flexible expectations never acquire dates; recurring expectations constrain
 run placement only through their confirmed weekdays and same-day permission.
-Every weekly proposal must show how all configured and recently observed
+Every running-week proposal must show how all configured and recently observed
 non-running sports affected—or did not affect—the running program.
+
+For swim onboarding, establish the sport before account setup. Use the
+[pool planning procedure](../../coaching/swimming/planning.md) for athlete
+confirmation, exact approval, and adaptive review.
 
 Use the matching skill for onboarding, baseline-assessment planning and review,
 weekly analysis, multi-week review, plan renewal, VDOT proposal, race-macro
@@ -83,6 +87,14 @@ The race-planning sequence is:
 6. generate a new exact weekly file;
 7. bind athlete approval to that path and SHA-256;
 8. apply those unchanged bytes and verify approval consumption.
+
+Present the weekly workout table inline using the final validated proposal's
+contents before asking for approval. If that table is unavailable, state that
+approval is pending the actual proposal. In publication diagnosis, report
+the approval state, provider publication status, and device receipt
+separately. Say the cause of a missing watch workout is unknown until status
+evidence identifies it. An unapproved revision blocks publishing that
+revision. That fact alone leaves the cause of a missing watch workout open.
 
 The baseline-assessment sequence is:
 
@@ -189,9 +201,20 @@ physical quantities include units. Comments and docstrings explain contracts
 or non-obvious reasons, not line-by-line mechanics.
 
 For a non-trivial implementation phase, run two independent findings-first
-reviews after the implementation pass. Give both reviewers the same evidence
-scope, resolve all high-severity findings, and repeat the review if a material
-fix changes the architecture or contract.
+reviews after the implementation pass. Give both reviewers the same frozen
+candidate, approved scope, sources, and required checks. Keep review read-only.
+Resolve all high-severity findings and repeat affected verification after a
+material fix. If a fix changes the architecture or a contract, repeat both
+independent reviews on the revised candidate. Record the checks and review
+outcomes against the candidate in the working handoff or PR.
+
+For changes to agent instructions, keep project invariants in
+[`AGENTS.md`](../../../AGENTS.md), reusable procedures in the skills, and
+domain evidence in the owning reference. Reproduce the observed problem before
+adding more instructions. Test changed routing with representative prompts
+and an unchanged behavior as a control. See the
+[agent workflow review](agent-workflow-review.md) for the current evals and
+cross-runtime setup.
 
 ## Migration safety
 

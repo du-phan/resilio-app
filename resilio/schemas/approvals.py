@@ -4,10 +4,18 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from enum import Enum
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from resilio.schemas.plan_history import (
     BaselineAssessmentResult,
@@ -18,6 +26,7 @@ from resilio.schemas.plan_history import (
 from resilio.schemas.planning.approval_records import MacroAmendmentAudit, PlanApproval
 from resilio.schemas.planning.plans import RaceMacroPlan, TrainingPlan
 from resilio.schemas.planning.weeks import WeekPlan
+from resilio.schemas.swim_planning import SwimWeeksState
 from resilio.schemas.vdot import RaceDistance
 
 
@@ -398,8 +407,16 @@ class PlanningState(BaseModel):
     active_vdot_approval_id: str | None = None
     active_plan: ActivePlanState | None = None
     closed_plan_references: list[ClosedPlanReference] = Field(default_factory=list)
+    swim: SwimWeeksState | None = None
 
     model_config = ConfigDict(extra="forbid")
+
+    @model_serializer(mode="wrap")
+    def serialize_present_authority(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        payload: dict[str, Any] = handler(self)
+        if self.swim is None:
+            payload.pop("swim", None)
+        return payload
 
     @model_validator(mode="after")
     def state_references_are_coherent(self) -> "PlanningState":

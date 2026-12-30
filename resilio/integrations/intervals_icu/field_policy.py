@@ -130,9 +130,9 @@ _PERSISTED_ACTIVITY_COACHING = _fields(
     icu_average_watts icu_ftp icu_hr_zone_times icu_hr_zones icu_hrr icu_ignore_hr
     icu_ignore_power icu_ignore_time icu_intensity icu_intervals icu_power_zones
     icu_rpe icu_training_load icu_weight icu_weighted_avg_watts icu_zone_times
-    ignore_pace ignore_velocity lthr max_heartrate max_speed moving_time p_max pace_load
+    ignore_pace ignore_velocity lengths lthr max_heartrate max_speed moving_time p_max pace_load
     pace_load_type pace_zone_times pace_zones perceived_exertion polarization_index
-    power_load session_rpe stream_types threshold_pace tiz_order total_elevation_gain
+    pool_length power_load session_rpe stream_types threshold_pace tiz_order total_elevation_gain
     trimp use_gap_zone_times
     """
 )

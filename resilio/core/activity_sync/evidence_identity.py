@@ -40,7 +40,7 @@ def activity_performance_evidence_sha256(activity: CanonicalActivity) -> str:
     provider_identity = activity.audit.performance_evidence_sha256
     if provider_identity is not None:
         return provider_identity
-    payload = {
+    payload: dict[str, object] = {
         "local_activity_id": activity.local_activity_id,
         "sport": activity.sport,
         "source_sport_type": activity.source_sport_type,
@@ -68,6 +68,8 @@ def activity_performance_evidence_sha256(activity: CanonicalActivity) -> str:
         "segments": [_performance_segment_payload(segment) for segment in activity.segments],
         "origin": activity.origin,
     }
+    if activity.pool_observation is not None:
+        payload["pool_observation"] = activity.pool_observation
     canonical = json.dumps(
         payload,
         default=lambda value: value.model_dump(mode="json")
