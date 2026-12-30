@@ -8,8 +8,18 @@ from typing import Optional
 
 from resilio.integrations.intervals_icu.dto import ActivityDTO, IntervalDTO
 from resilio.schemas.activity import ACTIVITY_CANONICAL_MAPPING_VERSION
+from resilio.schemas.swimming import PoolObservation
 
 CANONICAL_MAPPING_VERSION = ACTIVITY_CANONICAL_MAPPING_VERSION
+
+
+def pool_observation(activity: ActivityDTO) -> PoolObservation | None:
+    if activity.type != "Swim" or (activity.pool_length is None and activity.lengths is None):
+        return None
+    return PoolObservation(
+        reported_pool_length=activity.pool_length,
+        reported_length_count=activity.lengths,
+    )
 
 
 def ordered_intervals(activity: ActivityDTO) -> list[IntervalDTO]:
@@ -119,6 +129,9 @@ def provider_snapshot_fingerprint(
     }
     if activity.paired_event_id is not None:
         payload["paired_event_id"] = activity.paired_event_id
+    pool = pool_observation(activity)
+    if pool is not None:
+        payload["pool_observation"] = pool.model_dump(mode="json", exclude_none=True)
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode()).hexdigest()
 
@@ -128,7 +141,7 @@ def performance_evidence_fingerprint(
     default_timezone: Optional[str] = None,
 ) -> str:
     """Hash measured performance facts without mutable feedback or analysis."""
-    payload = {
+    payload: dict[str, object] = {
         "id": activity.id,
         "type": activity.type,
         "sub_type": activity.sub_type,
@@ -159,6 +172,9 @@ def performance_evidence_fingerprint(
             _performance_interval_payload(interval) for interval in ordered_intervals(activity)
         ],
     }
+    pool = pool_observation(activity)
+    if pool is not None:
+        payload["pool_observation"] = pool.model_dump(mode="json", exclude_none=True)
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode()).hexdigest()
 

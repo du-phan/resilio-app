@@ -22,16 +22,17 @@ _config_cache: PathSettings | None = None
 _config_cache_root: Path | None = None
 
 
+def _read_paths(repo_root: Path) -> PathSettings:
+    config = load_settings(repo_root)
+    return PathSettings() if isinstance(config, ConfigError) else config.paths
+
+
 def _get_paths() -> PathSettings:
     """Get path settings from config (cached)."""
     global _config_cache, _config_cache_root
     repo = RepositoryIO()
     if _config_cache is None or _config_cache_root != repo.repo_root:
-        config_result = load_settings(repo.repo_root)
-        if isinstance(config_result, ConfigError):
-            _config_cache = PathSettings()
-        else:
-            _config_cache = config_result.paths
+        _config_cache = _read_paths(repo.repo_root)
         _config_cache_root = repo.repo_root
     assert _config_cache is not None
     return _config_cache
@@ -47,8 +48,10 @@ def get_athlete_dir() -> str:
     return _get_paths().athlete_dir
 
 
-def get_activities_dir() -> str:
+def get_activities_dir(repo_root: Path | None = None) -> str:
     """Get activities data directory path."""
+    if repo_root is not None:
+        return _read_paths(repo_root).activities_dir
     return _get_paths().activities_dir
 
 

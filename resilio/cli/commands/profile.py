@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 from typing import NoReturn
 
 import typer
 
 from resilio.api.profile import (
     ProfileError,
+    confirm_pool_swim,
     create_profile,
     get_profile,
     get_provider_profile_candidates,
@@ -22,7 +24,7 @@ from resilio.api.profile import (
 )
 from resilio.cli.errors import api_result_to_envelope, get_exit_code_from_envelope
 from resilio.cli.output import output_json
-from resilio.schemas.profile import Weekday
+from resilio.schemas.profile import PoolSwimConfirmation, Weekday
 
 app = typer.Typer(help="Manage athlete-confirmed facts and provider candidates")
 
@@ -51,9 +53,8 @@ def profile_create_command(
     minimum_run_days_per_week: int = typer.Option(2, "--minimum-run-days-per-week"),
     maximum_run_days_per_week: int = typer.Option(4, "--maximum-run-days-per-week"),
     unavailable_run_days: str | None = typer.Option(None, "--unavailable-run-days"),
-    maximum_session_duration_minutes: int | None = typer.Option(
-        90, "--maximum-session-duration-minutes"
-    ),
+    maximum_session_duration_minutes: int
+    | None = typer.Option(90, "--maximum-session-duration-minutes"),
     weather_location: str | None = typer.Option(None, "--weather-location"),
 ) -> None:
     _emit(
@@ -77,6 +78,15 @@ def profile_get_command() -> None:
     _emit(get_profile(), "Athlete profile loaded")
 
 
+@app.command(name="confirm-swim")
+def profile_confirm_swim_command(confirmation_file: Path = typer.Option(..., "--file")) -> None:
+    try:
+        confirmation = PoolSwimConfirmation.model_validate_json(confirmation_file.read_bytes())
+    except (OSError, ValueError) as exc:
+        _emit(ProfileError("validation", str(exc)), "Pool swim profile confirmation")
+    _emit(confirm_pool_swim(confirmation), "Pool swim profile confirmed")
+
+
 @app.command(name="set")
 def profile_set_command(
     athlete_name: str | None = typer.Option(None, "--athlete-name"),
@@ -86,9 +96,8 @@ def profile_set_command(
     minimum_run_days_per_week: int | None = typer.Option(None, "--minimum-run-days-per-week"),
     maximum_run_days_per_week: int | None = typer.Option(None, "--maximum-run-days-per-week"),
     unavailable_run_days: str | None = typer.Option(None, "--unavailable-run-days"),
-    maximum_session_duration_minutes: int | None = typer.Option(
-        None, "--maximum-session-duration-minutes"
-    ),
+    maximum_session_duration_minutes: int
+    | None = typer.Option(None, "--maximum-session-duration-minutes"),
     weather_location: str | None = typer.Option(None, "--weather-location"),
 ) -> None:
     profile = get_profile()

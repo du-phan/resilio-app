@@ -17,6 +17,8 @@ EvidenceArtifactType = Literal[
     "assessment_planning_context",
     "week_planning_context",
     "assessment_review",
+    "swim_week_context",
+    "applied_swim_week",
 ]
 
 EVIDENCE_ARTIFACT_TYPES: frozenset[EvidenceArtifactType] = frozenset(
@@ -26,6 +28,8 @@ EVIDENCE_ARTIFACT_TYPES: frozenset[EvidenceArtifactType] = frozenset(
         "assessment_planning_context",
         "week_planning_context",
         "assessment_review",
+        "swim_week_context",
+        "applied_swim_week",
     }
 )
 

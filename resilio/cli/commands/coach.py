@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 
 import typer
 
@@ -12,8 +13,10 @@ from resilio.api.coaching_context import (
     get_coach_history,
     get_weekly_coach_context,
 )
+from resilio.api.swim_planning import SwimPlanningError, create_pool_week_context
 from resilio.cli.errors import api_result_to_envelope, get_exit_code_from_envelope
 from resilio.cli.output import output_json
+from resilio.schemas.swim_planning import SwimReviewReport
 
 app = typer.Typer(
     name="coach",
@@ -113,5 +116,28 @@ def create_planning_context_command(
         result,
         success_message=(f"Planning context for macro week {week_number}"),
     )
+    output_json(envelope)
+    raise typer.Exit(code=get_exit_code_from_envelope(envelope))
+
+
+@app.command("create-swim-context")
+def create_swim_context_command(
+    week_start: str = typer.Option(..., "--week-start"),
+    as_of_date: str = typer.Option(..., "--as-of"),
+    report_file: Path | None = typer.Option(None, "--report"),
+) -> None:
+    """Review canonical swim evidence and bind athlete-reported recovery."""
+    result: object
+    try:
+        monday = date.fromisoformat(week_start)
+        as_of = date.fromisoformat(as_of_date)
+        report = (
+            SwimReviewReport.model_validate_json(report_file.read_bytes()) if report_file else None
+        )
+    except (OSError, ValueError) as exc:
+        result = SwimPlanningError("validation", str(exc))
+    else:
+        result = create_pool_week_context(monday, as_of, report)
+    envelope = api_result_to_envelope(result, success_message="Pool week evidence reviewed")
     output_json(envelope)
     raise typer.Exit(code=get_exit_code_from_envelope(envelope))

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import datetime
-from hashlib import sha256
 from pathlib import Path
 
 from pydantic import TypeAdapter
@@ -17,6 +16,7 @@ from resilio.core.planning.audit import (
     validated_utc_timestamp,
 )
 from resilio.core.planning.errors import PlanOperationError
+from resilio.core.planning.exact_week_file import load_exact_week_file
 from resilio.core.planning.freshness import (
     load_planning_profile_unlocked,
     require_fresh_plan,
@@ -36,6 +36,7 @@ from resilio.core.planning.state_repository import (
     persist_planning_state,
     required_planning_state_unlocked,
 )
+from resilio.core.planning.swim_allocation import validate_running_week_with_pool
 from resilio.core.planning.weekly_evidence import validate_week_planning_evidence
 from resilio.core.repository import RepositoryIO
 from resilio.core.workout_publication.locking import (
@@ -58,21 +59,7 @@ TRAINING_PLAN_ADAPTER: TypeAdapter[TrainingPlan] = TypeAdapter(TrainingPlan)
 
 
 def _load_verified_week_application(path: Path) -> tuple[Path, WeekApplication, str]:
-    """Parse and fingerprint one byte snapshot without resolving away symlinks."""
-    path = path.expanduser().absolute()
-    if any(candidate.is_symlink() for candidate in [path, *path.parents]):
-        raise PlanOperationError("Approved week file and ancestors cannot be symlinks")
-    try:
-        payload = path.read_bytes()
-        return (
-            path.resolve(),
-            WeekApplication.model_validate_json(payload),
-            sha256(payload).hexdigest(),
-        )
-    except OSError as exc:
-        raise PlanOperationError(f"Approved week file could not be read: {exc}") from exc
-    except ValueError as exc:
-        raise PlanOperationError(f"Approved week file is invalid: {exc}") from exc
+    return load_exact_week_file(path, WeekApplication)
 
 
 def load_week_application(path: Path) -> WeekApplication:
@@ -189,6 +176,9 @@ def validate_week_application(
             target_week,
             application,
         )
+        validate_running_week_with_pool(
+            repo, state, load_planning_profile_unlocked(repo), populated_week
+        )
         _validate_workout_ids_are_globally_unique(
             repo,
             state,
@@ -237,6 +227,9 @@ def approve_week_application(
             target_week=week,
         )
         populated_week = _populate_and_validate_week(plan, week, application)
+        validate_running_week_with_pool(
+            repo, state, load_planning_profile_unlocked(repo), populated_week
+        )
         _validate_workout_ids_are_globally_unique(repo, state, populated_week)
         existing_hash = applied_running_workouts_sha256(week) if week.running_workouts else None
         action = (
@@ -334,6 +327,8 @@ def apply_approved_week(
             target_week=week,
         )
         populated_week = _populate_and_validate_week(plan, week, application)
+        profile = load_planning_profile_unlocked(repo)
+        validate_running_week_with_pool(repo, state, profile, populated_week)
         _validate_workout_ids_are_globally_unique(repo, state, populated_week)
         revisions = list(state.active_plan.applied_week_revisions)
         previous = next(
@@ -357,7 +352,6 @@ def apply_approved_week(
                 else item
                 for item in revisions
             ]
-        profile = load_planning_profile_unlocked(repo)
         revisions.append(
             AppliedWeekRevision(
                 approval_id=approval.approval_id,

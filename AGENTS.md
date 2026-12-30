@@ -50,6 +50,8 @@ planning, weekly generation, or weekly application.
 For swim-only onboarding, use the swim route in first-session. For pool
 freestyle education, start with the
 [swimming reference](docs/coaching/swimming/methodology.md).
+For a coached pool week, use the
+[pool planning procedure](docs/coaching/swimming/planning.md).
 Before exact weekly generation, review completed execution against prescription
 and the remaining macro trajectory through the shared
 [running progression procedure](docs/coaching/running-progression.md).

@@ -1,6 +1,6 @@
 ---
 name: first-session
-description: Help a new athlete get started and route first-session requests by sport. Use pool freestyle references for swim-only onboarding. Establish the running profile and evidence for race planning or baseline assessment.
+description: Help a new athlete get started and route first-session requests by sport. Confirm pool freestyle goals and plan appropriate pool work. Establish running evidence for race planning or baseline assessment.
 ---
 
 # First session
@@ -44,14 +44,15 @@ as [open-water safety resources](../../../docs/coaching/swimming/sources.md#open
 Establish setting and experience before tailoring guidance. Leave decisions
 on the safety of a specific swim to local conditions and qualified supervision.
 
-Give the athlete a practical starting point and tell them directly who
-manages their swimming. For example, “You choose when you swim, and I can
-help you interpret what you recorded.” Finish swim-only onboarding before
-account setup or running planning. Leave athlete state, VDOT and the
-calendar untouched.
+For a pool freestyle goal, follow the
+[pool planning procedure](../../../docs/coaching/swimming/planning.md).
+Reuse the configured account and confirm only missing facts. Explain that
+the athlete chooses when to swim. An eligible swimmer may approve a local
+pool week even without a benchmark. Give swimmers who need instruction or
+goal clarification the next step from the appropriate reference.
 
-For a running goal, continue below and handle any swimming alongside it as
-an athlete-managed sport.
+For a running goal, continue below. For an explicit mixed request, use both
+routes and confirm the shared swim budget before pool-week approval.
 
 ## Running onboarding
 

@@ -116,6 +116,15 @@ Canonical activity v5 may preserve:
   bounds, optional native names, units, coverage percentage, and matching
   analysis-settings SHA-256.
 
+Pool swim details can include numeric `pool_length` and integer `lengths`.
+The public schema leaves the length unit and counting basis unspecified.
+Preserve the two source observations without using them to establish a
+confirmed course or freestyle volume. The existing typed interval evidence
+retains provider elapsed time, moving time, distance, and offsets. Use the
+[pool evidence procedure](../coaching/swimming/planning.md) to qualify
+athlete-confirmed stroke, course, active swimming time and rest.
+[Intervals.icu OpenAPI](https://intervals.icu/api/v1/docs)
+
 The list operation validates only its required summary identity and ordering
 fields; full analyzed facts are accepted only from the detail operation.
 Polarization is preserved as a signed, finite provider value. Provider sensor
@@ -188,6 +197,13 @@ approval dates are evaluated in the declared performance or athlete training
 timezone, never the host machine’s date.
 
 ## Planned running-workout synchronization
+
+Pool weeks are local. Intervals.icu documents pool-length text syntax and
+returns a generic `workout_doc`. The current verified contract does not
+establish course and unit, stroke, or fixed-rest round trips for swim steps,
+or a supported exact pool fulfillment chain. Pool calendar writes and device
+forwarding stay gated on those proofs and an athlete-approved event placement.
+[Provider workout-builder guidance](https://forum.intervals.icu/t/change-pool-length/4451/11)
 
 An athlete may explicitly request removing an elapsed missed running event
 from the calendar. The separate missed-calendar-removal procedure verifies

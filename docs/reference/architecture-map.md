@@ -46,13 +46,14 @@ mirror.
 | Activity aerobic load, decoupling, polarization, TRIMP, heart-rate recovery, applicability flags, and zone time | Intervals.icu analysis; missing values remain missing |
 | Wellness and training state | Intervals.icu daily wellness |
 | Thresholds, zones, and priorities | Intervals.icu sport settings |
-| Athlete profile v3 | Athlete-confirmed durable facts, run constraints, flexible or recurring athlete-managed sport expectations, and one training priority |
+| Athlete profile v3 | Athlete-confirmed durable facts, run constraints, flexible or recurring athlete-managed sport expectations, one training priority, and confirmed pool swim facts when present |
 | Provider profile candidates | Read-only projections from settings and wellness |
 | VDOT approval | Recomputable performance plus a verified canonical activity/fingerprint, exact profile personal best, owned closed assessment review, or explicit athlete-confirmed manual value; every approval also binds the proposal path and byte SHA-256 |
 | Plan lifecycle and approvals | Compact planning-state v6 with a discriminated race-macro or baseline-assessment active plan, generic plan revision/approval identity, and immutable content-addressed archives and evidence artifacts |
 | Race-plan renewal evidence | Coverage-aware cycle review, athlete-confirmed goal outcome and performance, all closed race summaries and assessment results, 52 compact historical weeks, 12 detailed recent weeks, and source-state freshness fingerprints |
 | Baseline-assessment evidence | Immutable assessment context, one owned timed-distance workout, independently provider-observed exact pairing, athlete-selected whole activity or exact canonical segment, and separately confirmed closure |
-| Weekly application | Exact run-only proposal path, byte SHA-256, target-week hash, prior applied-running-workouts hash, immutable weekly context, and complete configured/observed other-sport considerations |
+| Weekly running application | Exact proposal path, byte SHA-256, target-week hash, prior applied-running-workouts hash, immutable weekly context, and complete configured/observed other-sport considerations |
+| Weekly pool application | Exact proposal path and bytes, latest immutable swim review, prior applied swim-week identity, coordinated profile/activity/run validation, one local receipt per Monday |
 | Workout fulfillment | Exact provider pairing provenance or athlete-confirmed same-week activity/workout association, applied-week hashes, immutable scheduled date, factual execution date, provider occurrence placement, schedule offset, and crash-recoverable native pair/unpair operations |
 | Run synchronization preferences | Athlete-confirmed automation mode, calendar-day policy, and requested Garmin destination |
 | External calendar ownership | Local manifest plus matching remote UID/external ID, owned-field fingerprint, scheduled-date authority with an exact execution-date provider projection, semantic parsed-workout readback, native activity/event pair evidence, separate drift-resolution audits, and push-error evidence |
@@ -162,7 +163,7 @@ context and must cite the latest assessment result when one exists.
   planning and assessment decisions only to measured execution facts. Mapping
   version changes force deterministic remapping without pretending that the
   provider changed.
-- Weekly plans apply only when the current file path and SHA-256 match the
+- Running weeks apply only when the current file path and SHA-256 match the
   recorded approval, plan revision, week skeleton, previous applied running
   content, immutable week-planning context, and unchanged synchronized
   evidence. The proposal must consider every configured athlete-managed sport
@@ -172,13 +173,20 @@ context and must cite the latest assessment result when one exists.
 - Unapproved proposal discard requires the exact current revision ID, empty
   plan/weekly approval state, no applied revisions, and no matching publication
   or fulfillment ownership. Approved plan removal remains impossible here.
-- Weekly application policy accepts only running workouts and requires a typed
-  structured prescription for each one. Publication resolves a qualified
+- Running and pool weeks validate their own typed prescriptions. Publication resolves a qualified
   plan/revision/week/workout identity from fresh, plan-approved, applied weekly
   content; non-running prescriptions cannot enter this lifecycle. A date-only
   run projects to provider local midnight while retaining
   an absent approved start time locally. Callers cannot publish an arbitrary
   workout or reuse an ID across plan lineages.
+- Local pool approvals use a sibling of the active running plan in planning
+  state. Their immutable context binds the athlete-confirmed course and goal,
+  exact canonical swim activities, matched reports, recovery, and running
+  allocation. The current review supersedes pending swim approval. Application
+  consumes the approval into one immutable receipt per Monday. Mixed-week
+  application in either sport checks the same swim budget and eligible pool
+  days. The athlete's budget confirmation binds the exact active swim expectation.
+  Running history counts canonical completed swims as observed exposure.
 - Calendar reconciliation holds the publication lock before the plan lock,
   derives desired state from the exact active applied week, and requires
   deterministic identity, manifest ownership, unchanged remote fingerprint,

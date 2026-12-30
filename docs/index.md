@@ -32,6 +32,7 @@ Git history is the archive.
 - [Macro amendments](coaching/macro-amendments.md)
 - [Running progression review](coaching/running-progression.md)
 - [Pool freestyle endurance](coaching/swimming/methodology.md)
+- [Pool freestyle onboarding and weekly planning](coaching/swimming/planning.md)
 - [Beginner freestyle progression](coaching/swimming/beginners.md)
 - [Training-book summaries](training_books/)
 

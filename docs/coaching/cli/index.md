@@ -105,7 +105,7 @@ authority. Commands return JSON envelopes.
   skeleton creation bound to one exact macro-planning context and
   evidence-cited adaptation decisions; the latest recent week and, for
   renewals, the latest cycle summary and goal outcome are mandatory evidence.
-- `resilio plan validate-week|apply-week` — run-only weekly proposal boundary
+- `resilio plan validate-week|apply-week --sport run` — running weekly proposal boundary
   bound to immutable context and exact configured/observed other-sport
   considerations.
 - `resilio vdot create-proposal-from-assessment --review-sha256 --out` — create
@@ -113,6 +113,20 @@ authority. Commands return JSON envelopes.
 - `resilio approvals status|approve-vdot --file|approve-plan|approve-week
   --file` — one atomic planning aggregate; plan approval is plan-kind-neutral,
   while VDOT and weekly approvals bind exact file paths and byte SHA-256 values.
+
+## Pool freestyle planning
+
+- `resilio profile confirm-swim --file <JSON>` persists athlete-confirmed pool
+  facts. Read them back with `resilio profile get`.
+- `resilio coach create-swim-context --week-start <MONDAY> --as-of <DATE>`
+  captures observed swims, recovery, confirmed goal and course, prior applied
+  work, and the shared swim budget. Use `--report <JSON>` to attach recovery
+  and session observations confirmed by the athlete.
+- Use `--sport swim` with `plan validate-week`, `approvals approve-week`, and
+  `plan apply-week` to validate and apply the exact pool-week JSON. Retrieve
+  local receipts with `resilio plan swim-week --week-start <MONDAY>`.
+- `resilio workout capabilities --sport swim` reports local support and the
+  provider verification gaps. See the [pool procedure](../swimming/planning.md).
 
 ## Running-workout synchronization
 

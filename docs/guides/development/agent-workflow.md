@@ -25,19 +25,17 @@ session-RPE arbitrary units, run exposure, other-sport exposure, and wellness
 separate. Interpret recovery signal by signal; do not compute a composite
 readiness score or injury probability.
 
-Running is the only prescribed weekly-plan content. Other physical activities
-remain athlete-managed: synchronized activities are factual observed
-exposure, while profile entries are athlete-confirmed future expectations.
+Running and adult pool freestyle have distinct weekly prescription contracts.
+Synchronized activities are factual observed exposure. Profile expectations
+describe participation the athlete manages or budgets for a coached pool week.
 Flexible expectations never acquire dates; recurring expectations constrain
 run placement only through their confirmed weekdays and same-day permission.
-Every weekly proposal must show how all configured and recently observed
+Every running-week proposal must show how all configured and recently observed
 non-running sports affected—or did not affect—the running program.
 
-For swim-only onboarding, establish the sport before running or account setup.
-Use the [pool freestyle reference](../../coaching/swimming/methodology.md) and
-route swimmers who tire after a length to the
-[beginner progression](../../coaching/swimming/beginners.md). Use available
-facts and keep education and interpretation within the athlete-managed boundary.
+For swim onboarding, establish the sport before account setup. Use the
+[pool planning procedure](../../coaching/swimming/planning.md) for athlete
+confirmation, exact approval, and adaptive review.
 
 Use the matching skill for onboarding, baseline-assessment planning and review,
 weekly analysis, multi-week review, plan renewal, VDOT proposal, race-macro

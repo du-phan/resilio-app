@@ -5,10 +5,12 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from pydantic import ValidationError
 
+from resilio.core.activity_sync.activity_merge import merge_external_activity
 from resilio.core.activity_sync.archive import ActivityArchive
 from resilio.core.activity_sync.evidence_identity import (
     activity_performance_evidence_sha256,
 )
+from resilio.core.activity_sync.reconciliation import reconcile_activity
 from resilio.integrations.intervals_icu.activity_mapper import (
     local_id_for_external,
     map_activity,
@@ -16,6 +18,7 @@ from resilio.integrations.intervals_icu.activity_mapper import (
     performance_evidence_fingerprint,
     provider_snapshot_fingerprint,
 )
+from resilio.integrations.intervals_icu.activity_pairing import activity_pairing_guard_sha256
 from resilio.integrations.intervals_icu.dto import ActivityDTO, IntervalDTO
 from resilio.integrations.intervals_icu.errors import UnsupportedSportError
 from resilio.schemas.activity import (
@@ -28,6 +31,65 @@ from resilio.schemas.activity import (
     SportType,
 )
 from tests.factories import make_activity
+
+
+def test_pool_observation_preserves_provider_numbers_without_inferring_course() -> None:
+    bare = _external(type="Swim")
+    recorded = _external(type="Swim", pool_length=22.86, lengths=16)
+    activity = map_activity(recorded)
+    assert activity.pool_observation is not None
+    assert activity.pool_observation.reported_pool_length == 22.86
+    assert activity.pool_observation.reported_length_count == 16
+    assert activity.duration.moving_seconds == 2650
+    assert activity.duration.elapsed_seconds == 2700
+    assert performance_evidence_fingerprint(bare) != performance_evidence_fingerprint(recorded)
+    assert provider_snapshot_fingerprint(bare) != provider_snapshot_fingerprint(recorded)
+    assert "pool_observation" not in map_activity(bare).model_dump(mode="json")
+    assert map_activity(_external(type="OpenWaterSwim")).pool_observation is None
+
+
+def test_pool_fields_preserve_absent_and_explicit_null_pairing_evidence() -> None:
+    absent = _external()
+    explicit_null = _external(pool_length=None, lengths=None)
+    assert "pool_length" not in absent.model_dump(mode="json")
+    assert "lengths" not in absent.model_dump(mode="json")
+    assert explicit_null.model_dump(mode="json")["pool_length"] is None
+    assert activity_pairing_guard_sha256(absent) != activity_pairing_guard_sha256(explicit_null)
+
+
+def test_pool_interval_withdrawal_clears_the_provider_segments() -> None:
+    previous = map_activity(_external(type="Swim", pool_length=25))
+    incoming = map_activity(_external(type="Swim", pool_length=25, icu_intervals=[]))
+    assert previous.segments
+    assert merge_external_activity(previous, incoming).segments == []
+
+
+def test_pool_resync_repairs_withdrawn_segments_retained_by_an_older_import() -> None:
+    previous = map_activity(_external(type="Swim"))
+    incoming = map_activity(_external(type="Swim", icu_intervals=[]))
+    legacy = previous.model_copy(update={"audit": incoming.audit})
+    decision = reconcile_activity(incoming, [legacy])
+    assert decision.activity is not None
+    assert decision.activity.segments == []
+    assert decision.activity.local_activity_id == legacy.local_activity_id
+
+
+def test_historical_swim_backfill_can_adopt_a_corrected_pool_classification() -> None:
+    previous = map_activity(_external(type="OpenWaterSwim"))
+    prior_origin = previous.origin.model_copy(
+        update={
+            "kind": "historical_import",
+            "upstream_external_id": "resilio:v1:historical-activity:s1",
+        }
+    )
+    previous = previous.model_copy(update={"origin": prior_origin})
+    incoming = map_activity(_external(type="Swim", pool_length=25, lengths=16))
+    reconciled = CanonicalActivity.model_validate(
+        merge_external_activity(previous, incoming).model_dump(mode="json", by_alias=True)
+    )
+    assert reconciled.source_sport_type == "Swim"
+    assert reconciled.pool_observation == incoming.pool_observation
+    assert reconciled.local_activity_id == previous.local_activity_id
 
 
 def _external(**overrides) -> ActivityDTO:

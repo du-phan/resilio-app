@@ -6,20 +6,24 @@ from datetime import date, datetime, timezone
 from enum import Enum
 from typing import Annotated, Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from resilio.schemas.activity_analysis import (
     ActivityAnalysisThresholds as ActivityAnalysisThresholds,
 )
-from resilio.schemas.activity_analysis import (
-    ActivityZoneTime as ActivityZoneTime,
-)
+from resilio.schemas.activity_analysis import ActivityZoneTime as ActivityZoneTime
 from resilio.schemas.activity_analysis import (
     HeartRateRecoveryObservation as HeartRateRecoveryObservation,
 )
-from resilio.schemas.activity_analysis import (
-    NativeActivityAnalysis as NativeActivityAnalysis,
-)
+from resilio.schemas.activity_analysis import NativeActivityAnalysis as NativeActivityAnalysis
 from resilio.schemas.activity_analysis import (
     NativeAnalysisApplicability as NativeAnalysisApplicability,
 )
@@ -29,35 +33,22 @@ from resilio.schemas.activity_analysis import (
 from resilio.schemas.activity_analysis import (
     NativePolarizationObservation as NativePolarizationObservation,
 )
-from resilio.schemas.activity_analysis import (
-    ZoneMeasurementMethod as ZoneMeasurementMethod,
-)
-from resilio.schemas.activity_analysis import (
-    ZoneTimeDistribution as ZoneTimeDistribution,
-)
+from resilio.schemas.activity_analysis import ZoneMeasurementMethod as ZoneMeasurementMethod
+from resilio.schemas.activity_analysis import ZoneTimeDistribution as ZoneTimeDistribution
 from resilio.schemas.activity_feedback import ActivityFeedback as ActivityFeedback
-from resilio.schemas.activity_feedback import (
-    ActivityFeelObservation as ActivityFeelObservation,
-)
+from resilio.schemas.activity_feedback import ActivityFeelObservation as ActivityFeelObservation
 from resilio.schemas.activity_feedback import (
     SubjectiveEffortProvenance as SubjectiveEffortProvenance,
 )
-from resilio.schemas.activity_feedback import (
-    SubjectiveSessionEffort as SubjectiveSessionEffort,
-)
-from resilio.schemas.activity_measurements import (
-    ActivityDuration as ActivityDuration,
-)
+from resilio.schemas.activity_feedback import SubjectiveSessionEffort as SubjectiveSessionEffort
+from resilio.schemas.activity_measurements import ActivityDuration as ActivityDuration
 from resilio.schemas.activity_measurements import (
     ActivityExecutionSummary as ActivityExecutionSummary,
 )
-from resilio.schemas.activity_measurements import (
-    CadenceMeasurements as CadenceMeasurements,
-)
-from resilio.schemas.activity_measurements import (
-    HeartRateMeasurements as HeartRateMeasurements,
-)
+from resilio.schemas.activity_measurements import CadenceMeasurements as CadenceMeasurements
+from resilio.schemas.activity_measurements import HeartRateMeasurements as HeartRateMeasurements
 from resilio.schemas.activity_measurements import PowerMeasurements as PowerMeasurements
+from resilio.schemas.swimming import PoolObservation
 
 NonNegativeFloat = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 ACTIVITY_CANONICAL_MAPPING_VERSION: Literal[9] = 9
@@ -407,6 +398,7 @@ class CanonicalActivity(BaseModel):
     name: str = Field(min_length=1, max_length=500)
     occurrence: ActivityOccurrence
     duration: ActivityDuration
+    pool_observation: PoolObservation | None = None
     distance_meters: Optional[float] = Field(
         default=None,
         ge=0,
@@ -458,6 +450,10 @@ class CanonicalActivity(BaseModel):
 
     @model_validator(mode="after")
     def validate_external_identity(self) -> "CanonicalActivity":
+        if self.pool_observation is not None and (
+            self.sport != SportType.SWIM or self.source_sport_type == "OpenWaterSwim"
+        ):
+            raise ValueError("Pool observations require a pool swim")
         if self.origin.kind == ActivityOriginKind.INTERVALS_ICU:
             if not self.local_activity_id.startswith("act_i_"):
                 raise ValueError("new Intervals.icu activities require an act_i_ local ID")
@@ -465,6 +461,13 @@ class CanonicalActivity(BaseModel):
             if self.origin.intervals_icu_activity_id is None:
                 raise ValueError("only externally linked activities can be external_deleted")
         return self
+
+    @model_serializer(mode="wrap")
+    def serialize_observed_fields(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        payload: dict[str, Any] = handler(self)
+        if self.pool_observation is None:
+            payload.pop("pool_observation", None)
+        return payload
 
     @model_validator(mode="after")
     def completeness_matches_canonical_facts(self) -> "CanonicalActivity":

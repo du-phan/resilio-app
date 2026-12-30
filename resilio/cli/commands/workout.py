@@ -9,6 +9,7 @@ from resilio.api.publication import (
     configure_run_workout_synchronization,
     get_run_workout_synchronization_capabilities,
     get_run_workout_synchronization_preferences,
+    get_swim_synchronization_capabilities,
     get_week_run_workout_sync_status,
     reconcile_remote_publication_deletions,
     reconcile_remote_workout_pairing_operations,
@@ -79,6 +80,8 @@ def configure_command(
 def capabilities_command(
     sport: str = typer.Option("run", "--sport"),
 ) -> None:
+    if sport == "swim":
+        _emit(get_swim_synchronization_capabilities(), "Pool synchronization capabilities loaded.")
     if sport != "run":
         raise typer.BadParameter(
             "Only running-workout synchronization is supported",

@@ -10,7 +10,11 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    SerializerFunctionWrapHandler,
+    StrictFloat,
+    StrictInt,
     field_validator,
+    model_serializer,
     model_validator,
 )
 
@@ -238,6 +242,8 @@ class ActivityDTO(ExternalDTO):
     moving_time: int = Field(ge=0)
     timezone: Optional[str] = None
     sub_type: Optional[str] = None
+    pool_length: StrictInt | StrictFloat | None = Field(default=None, ge=0, allow_inf_nan=False)
+    lengths: StrictInt | None = Field(default=None, ge=0)
     description: Optional[str] = None
     distance: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
     total_elevation_gain: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
@@ -376,6 +382,17 @@ class ActivityDTO(ExternalDTO):
         if self.moving_time > self.elapsed_time:
             raise ValueError("moving_time cannot exceed elapsed_time")
         return self
+
+    @model_serializer(mode="wrap")
+    def serialize_pool_field_presence(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = handler(self)
+        # The pairing guard binds both field presence and explicit nulls from the provider.
+        for field in ("pool_length", "lengths"):
+            if field not in self.model_fields_set:
+                payload.pop(field, None)
+        return payload
 
     @model_validator(mode="after")
     def power_zone_ids_are_unique(self) -> "ActivityDTO":

@@ -6,6 +6,7 @@ import re
 from typing import Iterable, Optional
 
 from resilio.core.activity_sync.activity_merge import (
+    matches_provider_swim_projection,
     merge_external_activity,
 )
 from resilio.schemas.activity import CanonicalActivity
@@ -306,10 +307,11 @@ def _linked_activity_decision(
         )
     if linked:
         current = linked[0]
-        if (
+        unchanged_snapshot = (
             current.audit.provider_snapshot_sha256 == external.audit.provider_snapshot_sha256
             and current.audit.canonical_mapping_version == external.audit.canonical_mapping_version
-        ):
+        )
+        if unchanged_snapshot and matches_provider_swim_projection(current, external):
             return ReconciliationDecision(
                 action=ReconciliationAction.UPDATE,
                 rule="linked_fingerprint_unchanged",
@@ -319,7 +321,9 @@ def _linked_activity_decision(
             )
         return ReconciliationDecision(
             action=ReconciliationAction.UPDATE,
-            rule="linked_fingerprint_changed",
+            rule="linked_swim_projection_changed"
+            if unchanged_snapshot
+            else "linked_fingerprint_changed",
             external_activity_id=external_id,
             local_activity_id=current.local_activity_id,
             activity=merge_external_activity(current, external),

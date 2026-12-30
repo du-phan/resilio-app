@@ -9,13 +9,13 @@ edition details, and publisher originals.
 ## What this supports in Resilio
 
 Use the reference to explain swim training and interpret existing evidence.
-Pool and open-water activities both map to the canonical sport `swim`. The
-activity retains the original provider sport type, but the typed contract
-does not carry pool length. Confirm course, unit and stroke when they matter to
-the analysis and the evidence is missing. A data gap is not zero exposure.
-Swimming remains an [athlete-managed sport](../athlete-managed-sports.md).
-The running VDOT, benchmark assessment, exact weekly plan, publication and
-approval workflows apply to running.
+Pool and open-water activities both map to canonical `swim` and retain the
+original provider sport type. Pool recordings can include the provider's
+reported length and length count. Confirm course, unit, stroke and timing
+when those details matter to the analysis. Missing measurements stay absent.
+For adult pool freestyle goals, use the [pool planning procedure](planning.md)
+to build and approve a local week. Other swim participation can remain an
+[athlete-managed expectation](../athlete-managed-sports.md).
 
 ## Interpret evidence in comparable conditions
 
